@@ -443,6 +443,12 @@ public class LayoutUtil {
 			ServiceContext serviceContext)
 		throws Exception {
 
+		if (typeSettingsUnicodeProperties == null) {
+			typeSettingsUnicodeProperties = UnicodePropertiesBuilder.putAll(
+				layout.getTypeSettingsProperties()
+			).build();
+		}
+
 		typeSettingsUnicodeProperties.putAll(
 			_getLastImportSettingsMap(serviceContext.getUserId()));
 
@@ -568,6 +574,12 @@ public class LayoutUtil {
 		throws Exception {
 
 		_setExpandoBridgeAttributes(pageSpecification, serviceContext);
+
+		if (typeSettingsUnicodeProperties == null) {
+			typeSettingsUnicodeProperties = UnicodePropertiesBuilder.putAll(
+				layout.getTypeSettingsProperties()
+			).build();
+		}
 
 		typeSettingsUnicodeProperties.putAll(
 			_getLastImportSettingsMap(serviceContext.getUserId()));
