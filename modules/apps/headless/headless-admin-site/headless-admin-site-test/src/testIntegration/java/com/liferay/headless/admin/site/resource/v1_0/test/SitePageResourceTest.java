@@ -515,7 +515,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			"LPD-77576", "LPD-77852", "LPD-78667", "LPD-79415", "LPD-80061",
 			"LPD-81793", "LPD-83094", "LPD-97454", "LPD-97551", "LPD-101044",
 			"LPD-101791", "LPD-103694", "LPD-110626", "LPD-113027",
-			"LPD-114784", "LPD-116351", "LPD-116480"
+			"LPD-114784", "LPD-116351", "LPD-116480", "LPD-116812"
 		}
 	)
 	public void testPutSiteSitePage() throws Exception {
@@ -561,6 +561,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		_testPutSiteSitePageWithWidgetPageSettings();
 		_testPutSiteSitePageWithWidgetPageSettingsWithWidgetPageTemplate();
 		_testPutSiteSitePageWithWidgetPageTypeWithWidgetPageWidgetInstances();
+		_testPutSiteSitePageWithoutPageSettings();
 
 		Layout layout = _addLayout(
 			LayoutConstants.TYPE_CONTENT, null, serviceContext);
@@ -6688,6 +6689,62 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			putSitePage -> sitePageResource.putSiteSitePage(
 				testGroup.getExternalReferenceCode(),
 				putSitePage.getExternalReferenceCode(), false, putSitePage));
+	}
+
+	private void _testPutSiteSitePageWithoutPageSettings() throws Exception {
+		_testPutSiteSitePageWithoutPageSettings(SitePage.Type.CONTENT_PAGE);
+		_testPutSiteSitePageWithoutPageSettings(SitePage.Type.LINK_TO_URL_PAGE);
+	}
+
+	private void _testPutSiteSitePageWithoutPageSettings(SitePage.Type type)
+		throws Exception {
+
+		SitePage sitePage = sitePageResource.postSiteSitePage(
+			testGroup.getExternalReferenceCode(), false,
+			_getRandomSitePage(type));
+
+		String name = RandomTestUtil.randomString();
+
+		SitePage putSitePage = new SitePage();
+
+		putSitePage.setExternalReferenceCode(
+			sitePage.getExternalReferenceCode());
+		putSitePage.setName_i18n(
+			Collections.singletonMap(
+				LocaleUtil.toBCP47LanguageId(LocaleUtil.US), name));
+		putSitePage.setType(type);
+
+		putSitePage = sitePageResource.putSiteSitePage(
+			testGroup.getExternalReferenceCode(),
+			sitePage.getExternalReferenceCode(), false, putSitePage);
+
+		Map<String, String> name_i18n = putSitePage.getName_i18n();
+
+		Assert.assertEquals(
+			name, name_i18n.get(LocaleUtil.toBCP47LanguageId(LocaleUtil.US)));
+
+		PageSettings pageSettings = sitePage.getPageSettings();
+		PageSettings putPageSettings = putSitePage.getPageSettings();
+
+		Assert.assertEquals(
+			pageSettings.getHiddenFromNavigation(),
+			putPageSettings.getHiddenFromNavigation());
+		Assert.assertEquals(
+			pageSettings.getNavigationSettings(),
+			putPageSettings.getNavigationSettings());
+
+		if (type == SitePage.Type.LINK_TO_URL_PAGE) {
+			LinkToURLPageSettings linkToURLPageSettings =
+				(LinkToURLPageSettings)pageSettings;
+			LinkToURLPageSettings putLinkToURLPageSettings =
+				(LinkToURLPageSettings)putPageSettings;
+
+			Assert.assertEquals(
+				linkToURLPageSettings.getPageURL(),
+				putLinkToURLPageSettings.getPageURL());
+		}
+
+		assertValid(putSitePage);
 	}
 
 	private void
